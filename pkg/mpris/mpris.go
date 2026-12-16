@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"sync"
 
 	"github.com/bragemusic/bragemusic/pkg/types"
@@ -47,6 +48,7 @@ type Player struct {
 	playerPrevious  func(context.Context) error
 	track           *types.TrackDetailed
 	ctx             context.Context
+	assetsPort      int
 }
 
 func (p *Player) Metadata() map[string]dbus.Variant {
@@ -55,11 +57,13 @@ func (p *Player) Metadata() map[string]dbus.Variant {
 	}
 
 	return map[string]dbus.Variant{
+		"mpris:trackid":     dbus.MakeVariant(dbus.ObjectPath("/org/bragemusic/track/" + strings.ReplaceAll(p.track.ID.String(), "-", "_"))),
 		"xesam:album":       dbus.MakeVariant(p.track.AlbumName),
 		"xesam:artist":      dbus.MakeVariant(p.track.ArtistNames()),
 		"xesam:discNumber":  dbus.MakeVariant(p.track.DiscNumber),
 		"xesam:title":       dbus.MakeVariant(p.track.Title),
 		"xesam:trackNumber": dbus.MakeVariant(p.track.TrackNumber),
+		"mpris:artUrl":      dbus.MakeVariant(fmt.Sprintf("http://localhost:%d/api/img/albums/%s/320.jpg", p.assetsPort, p.track.AlbumID)),
 	}
 }
 
@@ -176,7 +180,7 @@ func (m *Mpris) Close() error {
 	return nil
 }
 
-func New(playerName string, playFunc, pauseFunc, playPauseFunc func(ctx context.Context), prevFunc, nextFunc func(context.Context) error) (mp Mpris, err error) {
+func New(playerName string, assetsPort int, playFunc, pauseFunc, playPauseFunc func(ctx context.Context), prevFunc, nextFunc func(context.Context) error) (mp Mpris, err error) {
 	mp = Mpris{
 		p: &Player{
 			playerPlay:      playFunc,
@@ -185,6 +189,7 @@ func New(playerName string, playFunc, pauseFunc, playPauseFunc func(ctx context.
 			playerPause:     pauseFunc,
 			playerNext:      nextFunc,
 			playerPrevious:  prevFunc,
+			assetsPort:      assetsPort,
 		},
 		mp2: &MediaPlayer2{
 			playerName: playerName,

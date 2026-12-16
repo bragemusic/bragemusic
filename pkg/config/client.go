@@ -21,6 +21,7 @@ type General struct {
 	ClientType         types.DeviceType `toml:"client_type" desc:"Either sync or streaming. Sync client is syncing all files to the client and can run offline. The streaming client streams everything from the server."`
 	LogFormat          LogFormat        `toml:"log_format" desc:"The format of the logs printed to the stderr. Defaults to 'pretty'"`
 	LogLevel           string           `toml:"log_level" desc:"Set the log level of the client. Defaults to 'INFO'."`
+	AssetsPort         int              `toml:"assets_port" desc:"Set the port where assets will be served locally. Defaults to 11337."`
 }
 
 func (g General) Verify() (errs []VerificationError) {
@@ -105,6 +106,7 @@ func (c ClientConfig) ClientConfig() client.Config {
 		ClientIcon:    c.General.PlayerIcon,
 		// FIXME: Dont hardcode
 		ClientInterface: types.DeviceInterfaceDesktop,
+		AssetsPort:      c.General.AssetsPort,
 	}
 	return cCfg
 }
@@ -116,6 +118,7 @@ var defaultClientConfig = ClientConfig{
 		ClientType: types.DeviceTypeStreaming,
 		LogLevel:   "INFO",
 		LogFormat:  LogFormatPretty,
+		AssetsPort: 11337,
 	},
 	Paths: ClientPaths{
 		ConfigDir: filepath.Join(xdg.DataHome, "brage", "config"),

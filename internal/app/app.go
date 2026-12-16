@@ -30,6 +30,7 @@ type App struct {
 	slogHandler   slog.Handler
 	clientConfig  config.ClientConfig
 	log           *slog.Logger
+	assetsPort    int
 }
 
 // NewApp creates a new App application struct

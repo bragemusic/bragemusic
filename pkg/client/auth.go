@@ -197,6 +197,7 @@ func (a *Auth) NewClient(ctx context.Context, config Config, slogHandler slog.Ha
 	apCfg := audioplayer.Config{
 		PlayerName:   config.PlayerName,
 		MusicDirPath: config.MusicDirPath,
+		AssetsPort:   config.AssetsPort,
 	}
 
 	ap, err := audioplayer.New(ctx, apCfg, pa, ar, slogHandler)

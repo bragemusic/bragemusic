@@ -36,6 +36,7 @@ type Config struct {
 	ClientInterface types.DeviceInterface
 	ClientIcon      types.DeviceIcon
 	StateFilePath   *string
+	AssetsPort      int
 }
 
 type clientSync struct {

@@ -23,6 +23,7 @@ var ErrFileNotFound = errors.New("file not found")
 type Config struct {
 	PlayerName   string
 	MusicDirPath string
+	AssetsPort   int
 }
 
 type CallbackType string
@@ -363,7 +364,7 @@ func New(parentCtx context.Context, cfg Config, ai audiointerface.AudioInterface
 	ai.RegisterErrorCallback(ap.handleError)
 
 	playerName := "BrageMusic-" + strings.ReplaceAll(cfg.PlayerName, " ", "")
-	ap.mp, err = mpris.New(playerName, ap.Play, ap.Pause, ap.PlayPause, ap.PreviousTrack, ap.NextTrack)
+	ap.mp, err = mpris.New(playerName, cfg.AssetsPort, ap.Play, ap.Pause, ap.PlayPause, ap.PreviousTrack, ap.NextTrack)
 	if err != nil {
 		return nil, err
 	}

@@ -3,13 +3,16 @@ package gui
 import (
 	"context"
 	"embed"
+	"fmt"
+	"log"
 	"log/slog"
+	"net"
+	"net/http"
 
-	"github.com/bragemusic/bragemusic/pkg/client"
-	"github.com/bragemusic/bragemusic/pkg/config"
-	"github.com/bragemusic/bragemusic/pkg/utils"
 	"github.com/bragemusic/bragemusic/internal/app"
 	"github.com/bragemusic/bragemusic/internal/assethandler"
+	"github.com/bragemusic/bragemusic/pkg/client"
+	"github.com/bragemusic/bragemusic/pkg/config"
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
@@ -24,17 +27,26 @@ func Run(ctx context.Context, logger *slog.Logger, cfg config.ClientConfig, asse
 
 	app := app.New(aC, cfg, logger.Handler())
 
+	assetHandler := assethandler.New(cfg, aC.ServerClient())
+
+	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", cfg.General.AssetsPort))
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	go http.Serve(ln, &assetHandler)
+
 	lo := linux.Options{
 		WebviewGpuPolicy: linux.WebviewGpuPolicyAlways,
 	}
 	// Create application with options
-	err := wails.Run(&options.App{
+	err = wails.Run(&options.App{
 		Title: "Brage Music",
 		// Width:  1024,
 		// Height: 768,
 		AssetServer: &assetserver.Options{
 			Assets:  assets,
-			Handler: utils.Ptr(assethandler.New(cfg, aC.ServerClient())),
+			Handler: &assetHandler,
 		},
 		// BackgroundColour: &options.RGBA{R: 27, G: 38, B: 54, A: 1},
 		OnStartup:  app.Startup,
